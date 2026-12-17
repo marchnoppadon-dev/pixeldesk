@@ -18,7 +18,7 @@ export default function TrailerSection({ videoId, title, description, backdropPa
     : "https://img.youtube.com/vi/" + videoId + "/maxresdefault.jpg";
 
   return (
-    <div style={{ padding: "0 1.5rem 2rem" }}>
+    <div id="trailer-embed" style={{ padding: "2rem 1.5rem", scrollMarginTop: 70 }}>
       <div
         style={{
           position: "relative",

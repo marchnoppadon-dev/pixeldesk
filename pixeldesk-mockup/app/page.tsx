@@ -4,6 +4,7 @@ import { supabase } from "../lib/supabase";
 import Image from "next/image";
 import HeroBanner from "./components/HeroBanner";
 import TrailerSection from "./components/TrailerSection";
+import { Reveal, ScrollHeader } from "./components/Motion";
 import type { Metadata } from "next";
 
 // Cache the homepage for 5 minutes; changing the hero trailer in admin revalidates it at once.
@@ -106,11 +107,12 @@ async function getLatestReviews() {
 function MovieRow({ title, movies }: { title: string; movies: any[] }) {
   if (movies.length === 0) return null;
   return (
-    <div style={{ marginBottom: "2rem" }}>
-      <p className={pixelFont.className} style={{ fontSize: 11, color: COLORS.text, margin: "0 0 12px" }}>
+    <Reveal style={{ marginBottom: "2rem" }}>
+      <p className={pixelFont.className + " pd-row-title"} style={{ fontSize: 11, color: COLORS.text, margin: "0 0 4px" }}>
         {title}
       </p>
       <div
+        className="pd-row"
         style={{
           display: "flex",
           gap: 8,
@@ -122,12 +124,14 @@ function MovieRow({ title, movies }: { title: string; movies: any[] }) {
           <Link
             key={m.slug}
             href={"/movies/" + m.slug}
+            className="pd-card"
             style={{
               textDecoration: "none",
               flex: "0 0 112px",
             }}
           >
             <div
+              className="pd-card-poster"
               style={{
                 width: "100%",
                 height: 152,
@@ -168,6 +172,37 @@ function MovieRow({ title, movies }: { title: string; movies: any[] }) {
           </Link>
         ))}
       </div>
+    </Reveal>
+  );
+}
+
+function PlatformMarquee({ providers }: { providers: { id: number; name: string; slug: string }[] }) {
+  if (providers.length === 0) return null;
+  const items = [
+    ...providers.map((p) => ({ label: "หนัง " + p.name.toUpperCase(), href: "/platforms/" + p.slug })),
+    { label: "หนังใหม่เดือนนี้", href: "/new" },
+    { label: "จัดอันดับหนัง", href: "/ranking" },
+    { label: "รีวิวหนังภาษาไทย", href: "/movies" },
+  ];
+  const copy = (hidden: boolean) =>
+    items.map((it, i) => (
+      <Link
+        key={(hidden ? "b" : "a") + i}
+        href={it.href}
+        tabIndex={hidden ? -1 : undefined}
+        className={pixelFont.className}
+        style={{ color: COLORS.text, textDecoration: "none", fontSize: 10, padding: "14px 22px", whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 22 }}
+      >
+        {it.label}
+        <span style={{ color: COLORS.accent }}>✦</span>
+      </Link>
+    ));
+  return (
+    <div className="pd-marquee">
+      <div className="pd-marquee-track">
+        <div style={{ display: "flex" }}>{copy(false)}</div>
+        <div style={{ display: "flex" }} aria-hidden="true">{copy(true)}</div>
+      </div>
     </div>
   );
 }
@@ -189,16 +224,18 @@ export default async function HomePage() {
 
   return (
     <div style={{ background: COLORS.bg, color: COLORS.text }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "1.25rem 1.5rem" }}>
-        <Image src="/logo.png" alt="PIXELDESK" width={160} height={40} priority style={{ height: 36, width: "auto" }} />
-        <nav style={{ display: "flex", gap: 18, fontSize: 13, alignItems: "center", flexWrap: "wrap" }}>
+      <ScrollHeader style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "1rem 1.5rem" }}>
+        <Link href="/" aria-label="pixeldeskth หน้าแรก">
+          <Image src="/logo.png" alt="PIXELDESK" width={160} height={40} priority className="pd-logo" style={{ height: 36, width: "auto" }} />
+        </Link>
+        <nav className="pd-nav" style={{ display: "flex", gap: 18, fontSize: 13, alignItems: "center", flexWrap: "wrap" }}>
           <Link href="/" style={{ color: COLORS.text, textDecoration: "none" }}>หน้าแรก</Link>
           <Link href="/platforms" style={{ color: COLORS.text, textDecoration: "none" }}>แพลตฟอร์ม</Link>
           <Link href="/new" style={{ color: COLORS.text, textDecoration: "none" }}>หนังใหม่เดือนนี้</Link>
           <Link href="/movies" style={{ color: COLORS.text, textDecoration: "none" }}>รีวิวหนัง</Link>
           <Link href="/ranking" style={{ color: COLORS.text, textDecoration: "none" }}>จัดอันดับ</Link>
         </nav>
-      </div>
+      </ScrollHeader>
 
       <HeroBanner
         trending={featured}
@@ -219,9 +256,11 @@ export default async function HomePage() {
         />
       )}
 
+      <PlatformMarquee providers={providers} />
+
       <div style={{ padding: "2rem 1.5rem" }}>
         <div style={{ marginBottom: "2rem", maxWidth: 720 }}>
-          <h1 className={pixelFont.className} style={{ fontSize: 16, color: "#fff", margin: "0 0 12px", lineHeight: 1.6 }}>
+          <h1 className={pixelFont.className + " pd-gradient-text"} style={{ fontSize: 16, color: "#fff", margin: "0 0 12px", lineHeight: 1.6 }}>
             แนะนำหนัง Netflix ดูอะไรดี พร้อมหนังใหม่จาก HBO Max, Apple TV และ Viu
           </h1>
           <p style={{ fontSize: 14, color: COLORS.muted, lineHeight: 1.7 }}>
@@ -235,7 +274,7 @@ export default async function HomePage() {
           <MovieRow key={p.slug} title={"หนัง " + p.name.toUpperCase()} movies={providerMovies[i]} />
         ))}
 
-        <div style={{ marginTop: "3rem", maxWidth: 760 }}>
+        <Reveal style={{ marginTop: "3rem", maxWidth: 760 }}>
           <h2 className={pixelFont.className} style={{ fontSize: 14, color: "#fff", margin: "0 0 14px", lineHeight: 1.6 }}>
             แนะนำหนัง Netflix ดูอะไรดี เช็คได้ที่ pixeldeskth
           </h2>
@@ -266,7 +305,7 @@ export default async function HomePage() {
               หน้ารีวิวหนัง
             </Link>
           </p>
-        </div>
+        </Reveal>
       </div>
     </div>
   );
