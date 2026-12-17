@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Script from "next/script";
+import SiteFooter from "./components/SiteFooter";
 
 const GA_ID = "G-PS2VDBXPG5";
 
@@ -90,6 +91,7 @@ export default function RootLayout({
           `}
         </Script>
         {children}
+        <SiteFooter />
       </body>
     </html>
   );

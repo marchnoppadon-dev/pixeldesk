@@ -79,6 +79,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily",
       priority: 0.9,
     },
+    ...["/about", "/editorial-policy", "/contact"].map((p) => ({
+      url: BASE_URL + p,
+      lastModified: new Date("2026-12-17"),
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
+    })),
     ...platformEntries,
     ...movieEntries,
   ];

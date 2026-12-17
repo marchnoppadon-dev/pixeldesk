@@ -262,6 +262,15 @@ body {
   .pd-pixels { display: none; }
 }
 
+/* Text pages (about / policy / contact) */
+.pd-info h2 { font-size: 18px; font-weight: 700; color: #fff; margin: 1.75rem 0 0.6rem; }
+.pd-info p, .pd-info li { font-size: 15px; line-height: 1.85; color: #e6dde6; }
+.pd-info p { margin: 0 0 1rem; }
+.pd-info ul, .pd-info ol { padding-left: 1.25rem; margin: 0 0 1rem; }
+.pd-info ul { list-style: disc; }
+.pd-info ol { list-style: decimal; }
+.pd-info a { color: #ff7a5c; text-decoration: underline; }
+
 .scanlines {
   background-image: repeating-linear-gradient(
     0deg,
