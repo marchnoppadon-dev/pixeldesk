@@ -489,7 +489,9 @@ export default async function MovieDetailPage({ params }: { params: Promise<{ sl
             {updated ? `ข้อมูล ณ ${updated} ` : ""}เรายังไม่พบ {movie.title_th} บน {tracked.join(", ")} ในไทย
             {isRecent(movie.release_date) &&
               " โดยทั่วไปหนังที่เพิ่งเข้าโรงจะลงสตรีมมิ่งหลังฉายในโรงราว 1.5–4 เดือน"}{" "}
-            ระหว่างนี้ดู{" "}
+            เช็ค{" "}
+            <Link href="/streaming-release" style={{ color: COLORS.accent }}>หนังโรงเข้าสตรีมมิ่งเมื่อไหร่</Link>{" "}
+            หรือดู{" "}
             <Link href="/new" style={{ color: COLORS.accent }}>หนังใหม่เดือนนี้บนสตรีมมิ่ง</Link>
           </p>
         )}

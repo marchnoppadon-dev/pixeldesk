@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/movies", label: "รีวิวหนัง" },
   { href: "/platforms", label: "แพลตฟอร์ม" },
   { href: "/new", label: "หนังใหม่เดือนนี้" },
+  { href: "/streaming-release", label: "หนังโรงเข้าสตรีมมิ่งเมื่อไหร่" },
   { href: "/ranking", label: "จัดอันดับ" },
   { href: "/widget", label: "วิดเจ็ตสำหรับบล็อก" },
   { href: "/about", label: "เกี่ยวกับเรา" },

@@ -181,6 +181,7 @@ function PlatformMarquee({ providers }: { providers: { id: number; name: string;
   const items = [
     ...providers.map((p) => ({ label: "หนัง " + p.name.toUpperCase(), href: "/platforms/" + p.slug })),
     { label: "หนังใหม่เดือนนี้", href: "/new" },
+    { label: "หนังโรงเข้าสตรีมมิ่งเมื่อไหร่", href: "/streaming-release" },
     { label: "จัดอันดับหนัง", href: "/ranking" },
     { label: "รีวิวหนังภาษาไทย", href: "/movies" },
   ];
@@ -232,6 +233,7 @@ export default async function HomePage() {
           <Link href="/" style={{ color: COLORS.text, textDecoration: "none" }}>หน้าแรก</Link>
           <Link href="/platforms" style={{ color: COLORS.text, textDecoration: "none" }}>แพลตฟอร์ม</Link>
           <Link href="/new" style={{ color: COLORS.text, textDecoration: "none" }}>หนังใหม่เดือนนี้</Link>
+          <Link href="/streaming-release" style={{ color: COLORS.text, textDecoration: "none" }}>หนังโรงเข้าสตรีมมิ่ง</Link>
           <Link href="/movies" style={{ color: COLORS.text, textDecoration: "none" }}>รีวิวหนัง</Link>
           <Link href="/ranking" style={{ color: COLORS.text, textDecoration: "none" }}>จัดอันดับ</Link>
         </nav>
