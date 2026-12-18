@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo-meta";
 import Link from "next/link";
 import InfoPage from "../components/InfoPage";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta("/contact", {
   title: "ติดต่อ pixeldeskth แจ้งข้อมูลผิดหรือเสนอหนัง",
   description: "แจ้งข้อมูลหนังผิด หนังย้ายแพลตฟอร์ม หรือเสนอหนังที่อยากให้รีวิว ติดต่อทีม pixeldeskth ได้ที่นี่",
-  alternates: { canonical: "/contact" },
-};
+});
 
 const ISSUES_URL = "https://github.com/marchnoppadon-dev/pixeldesk/issues/new";
 

@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo-meta";
 import Link from "next/link";
 import InfoPage from "../components/InfoPage";
 import { supabase } from "../../lib/supabase";
 
 export const revalidate = 86400;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta("/about", {
   title: "เกี่ยวกับ pixeldeskth เว็บเช็คหนังดูได้ที่ไหน พร้อมรีวิวภาษาไทย",
   description:
     "pixeldeskth รวมรีวิวหนังภาษาไทยและบอกว่าหนังแต่ละเรื่องดูได้บน Netflix, HBO Max, Apple TV, Viu หรือแพลตฟอร์มไหนในไทย ข้อมูลมาจากไหนและอัปเดตอย่างไร",
-  alternates: { canonical: "/about" },
-};
+});
 
 export default async function AboutPage() {
   const [{ data: providers }, { count }] = await Promise.all([

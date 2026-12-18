@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo-meta";
 import { Press_Start_2P } from "next/font/google";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
@@ -27,11 +28,10 @@ async function getAllMovies() {
 // Rebuild hourly so newly published reviews and slugs appear without a redeploy.
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta("/movies", {
   title: "รีวิวหนังทั้งหมด",
   description: "รวมรีวิวหนังภาษาไทยทุกเรื่อง พร้อมเช็คว่าดูได้ที่ไหนบ้าง อัปเดตทุกวัน",
-  alternates: { canonical: "/movies" },
-};
+});
 
 export default async function MoviesListPage() {
   const movies = await getAllMovies();

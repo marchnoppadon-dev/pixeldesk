@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo-meta";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 import { SITE_URL } from "../../lib/widget";
 import WidgetBuilder from "./WidgetBuilder";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta("/widget", {
   title: "Widget ฟรี: บอกผู้อ่านว่าหนังดูได้ที่ไหน สำหรับบล็อกและเพจหนัง",
   description:
     "ฝังกล่อง 'ดูได้ที่ไหน' ลงในบทความรีวิวหนังของคุณฟรี บอกว่าหนังเรื่องนั้นอยู่บน Netflix, HBO Max, Apple TV+ หรือ Viu อัปเดตอัตโนมัติ ไม่ต้องสมัคร",
-  alternates: { canonical: "/widget" },
-};
+});
 
 async function getMovies() {
   const { data } = await supabase

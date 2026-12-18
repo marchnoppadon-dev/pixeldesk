@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo-meta";
 import { Press_Start_2P } from "next/font/google";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
@@ -23,11 +24,10 @@ async function getProviders() {
 // Rebuild hourly so newly published reviews and slugs appear without a redeploy.
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta("/platforms", {
   title: "แพลตฟอร์มสตรีมมิ่งทั้งหมด",
   description: "เลือกแพลตฟอร์มสตรีมมิ่ง Netflix, HBO Max, Apple TV, Viu และอื่นๆ ดูว่ามีหนังเรื่องไหนน่าดูบ้าง",
-  alternates: { canonical: "/platforms" },
-};
+});
 
 export default async function PlatformsListPage() {
   const providers = await getProviders();

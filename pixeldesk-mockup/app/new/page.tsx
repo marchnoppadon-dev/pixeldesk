@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo-meta";
 import { Press_Start_2P } from "next/font/google";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
@@ -77,11 +78,10 @@ async function getNewMovies(): Promise<NewMovie[]> {
 
 export async function generateMetadata(): Promise<Metadata> {
   const month = thaiMonthYear();
-  return {
+  return pageMeta("/new", {
     title: `หนังใหม่ ${month} ดูที่ไหน? Netflix, HBO Max, Apple TV+, Viu`,
     description: `รวมหนังใหม่ล่าสุด${month} พร้อมบอกว่าดูได้บนแพลตฟอร์มไหน Netflix, HBO Max, Apple TV+ หรือ Viu และรีวิวสั้นภาษาไทยทุกเรื่อง`,
-    alternates: { canonical: "/new" },
-  };
+  });
 }
 
 export default async function NewMoviesPage() {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo-meta";
 import { Press_Start_2P } from "next/font/google";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
@@ -40,11 +41,10 @@ async function getTopMoviesThisMonth() {
 // Rebuild hourly so newly published reviews and slugs appear without a redeploy.
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta("/ranking", {
   title: "จัดอันดับหนังใหม่ประจำเดือน",
   description: "Top 10 หนังใหม่ที่เข้าฉายเดือนนี้ เรียงตามเรตติ้งสูงสุด พร้อมรีวิวภาษาไทย",
-  alternates: { canonical: "/ranking" },
-};
+});
 
 export default async function RankingPage() {
   const movies = await getTopMoviesThisMonth();

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo-meta";
 import Link from "next/link";
 import InfoPage from "../components/InfoPage";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta("/editorial-policy", {
   title: "นโยบายการรีวิวและการใช้ AI",
   description:
     "pixeldeskth เขียนรีวิวหนังอย่างไร ใช้ AI ส่วนไหน ตรวจข้อมูลแพลตฟอร์มอย่างไร และแก้ไขข้อมูลผิดอย่างไร",
-  alternates: { canonical: "/editorial-policy" },
-};
+});
 
 export default function EditorialPolicyPage() {
   return (

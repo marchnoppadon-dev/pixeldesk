@@ -46,7 +46,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: PATH },
-    openGraph: { type: "website", locale: "th_TH", siteName: "pixeldeskth", url: PATH, title, description },
+    openGraph: { type: "website", locale: "th_TH", siteName: "pixeldeskth", url: PATH, title, description, images: ["/logo.png"] },
+    twitter: { card: "summary_large_image", title, description, images: ["/logo.png"] },
   };
 }
 

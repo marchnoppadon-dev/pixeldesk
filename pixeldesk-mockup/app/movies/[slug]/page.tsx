@@ -46,6 +46,7 @@ interface MovieDetail {
   certification_th: string | null;
   trailer_youtube_key: string | null;
   updated_at: string | null;
+  created_at: string | null;
   ai_content: {
     meta_title: string | null;
     meta_description: string | null;
@@ -77,7 +78,7 @@ const getMovie = cache(async function getMovie(slug: string): Promise<MovieDetai
     .from("movies")
     .select(
       `id, slug, title_th, title_original, poster_path, release_date, runtime,
-       vote_average, vote_count, certification_th, trailer_youtube_key, updated_at,
+       vote_average, vote_count, certification_th, trailer_youtube_key, updated_at, created_at,
        ai_content(meta_title, meta_description, review_body, pros_cons, faq),
        movie_cast(name, character, billing_order),
        movie_providers(is_active, providers(id, name, slug)),
@@ -211,12 +212,21 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   // People search "<movie> ดูได้ที่ไหน" far more than "รีวิว <movie>", and big Thai sites
   // own the review queries. Lead with where-to-watch when we actually know the answer.
+  // The layout appends " | pixeldeskth" (14 chars); keep the whole title near 70 so
+  // Google doesn't cut it.
   const title = providers.length
-    ? clip(`${fullTitle(movie)} ดูได้ที่ไหน? ${names.join(", ")} + รีวิว`, 70)
-    : movie.ai_content?.meta_title ?? `รีวิว ${fullTitle(movie)}${year ? ` (${year})` : ""}`;
+    ? clip(
+        [
+          `${fullTitle(movie)} ดูได้ที่ไหน? ${names.join(", ")} + รีวิว`,
+          `${fullTitle(movie)} ดูได้ที่ไหน? ${names.join(", ")}`,
+          `${movie.title_th} ดูได้ที่ไหน? ${names.join(", ")}`,
+        ].find((t) => t.length <= 56) ?? `${movie.title_th} ดูได้ที่ไหน? ${names[0]}`,
+        56
+      )
+    : clip(movie.ai_content?.meta_title ?? `รีวิว ${fullTitle(movie)}${year ? ` (${year})` : ""}`, 56);
   const description = providers.length
-    ? clip(`${movie.title_th} ดูได้ที่ ${names.join(", ")} ในไทย ${aiDescription}`, 160)
-    : aiDescription || undefined;
+    ? clip(`${movie.title_th} ดูได้ที่ ${names.join(", ")} ในไทย ${aiDescription}`, 155)
+    : aiDescription ? clip(aiDescription, 155) : undefined;
   const path = `/movies/${movie.slug}`;
 
   const indexable = isIndexable({
@@ -232,6 +242,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     robots: indexable ? undefined : { index: false, follow: true },
     openGraph: {
       type: "article",
+      publishedTime: movie.created_at ?? undefined,
+      modifiedTime: movie.updated_at ?? undefined,
       locale: "th_TH",
       siteName: "pixeldeskth",
       url: path,
@@ -240,6 +252,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       images: movie.poster_path
         ? [{ url: `https://image.tmdb.org/t/p/w780${movie.poster_path}`, alt: movie.title_th }]
         : ["/logo.png"],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [movie.poster_path ? `https://image.tmdb.org/t/p/w780${movie.poster_path}` : "/logo.png"],
     },
   };
 }
@@ -307,6 +325,7 @@ export default async function MovieDetailPage({ params }: { params: Promise<{ sl
   const ai = movie.ai_content;
   const updated = thaiDate(movie.updated_at);
   const providerNames = providers.map((p) => p.name.toUpperCase());
+  const h1Text = providers.length ? `${fullTitle(movie)} ดูได้ที่ไหน + รีวิว` : `รีวิว ${fullTitle(movie)}`;
 
   // No aggregateRating: the only score we have is TMDB's community vote, and Google's
   // review-snippet policy forbids marking up ratings that weren't collected on this site.
@@ -325,15 +344,23 @@ export default async function MovieDetailPage({ params }: { params: Promise<{ sl
         contentRating: movie.certification_th ?? undefined,
         genre: genres.length ? genres : undefined,
         actor: cast.length ? cast.slice(0, 6).map((c) => ({ "@type": "Person", name: c.name })) : undefined,
-        review: ai?.review_body
-          ? {
-              "@type": "Review",
-              author: { "@type": "Organization", name: "pixeldeskth", url: SITE_URL },
-              publisher: { "@type": "Organization", name: "pixeldeskth", url: SITE_URL },
-              reviewBody: ai.review_body,
-              inLanguage: "th",
-            }
-          : undefined,
+      },
+      // The review is marked up as an Article about the Movie, not as a nested Review:
+      // Google's Review snippet requires a reviewRating, and we don't score films.
+      {
+        "@type": "Article",
+        "@id": `${pageUrl}#article`,
+        headline: h1Text,
+        description: ai?.meta_description ?? undefined,
+        image: movie.poster_path ? `https://image.tmdb.org/t/p/w780${movie.poster_path}` : undefined,
+        datePublished: movie.created_at ?? movie.updated_at ?? undefined,
+        dateModified: movie.updated_at ?? movie.created_at ?? undefined,
+        inLanguage: "th",
+        mainEntityOfPage: pageUrl,
+        about: { "@id": `${pageUrl}#movie` },
+        author: { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: "pixeldesk", url: `${SITE_URL}/about` },
+        publisher: { "@id": `${SITE_URL}/#org` },
+        isPartOf: { "@id": `${SITE_URL}/#website` },
       },
       {
         "@type": "BreadcrumbList",
@@ -422,7 +449,7 @@ export default async function MovieDetailPage({ params }: { params: Promise<{ sl
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <h1 style={{ fontSize: 22, fontWeight: 800, color: "#fff", margin: "0 0 8px", lineHeight: 1.45 }}>
-            {providers.length ? `${fullTitle(movie)} ดูได้ที่ไหน + รีวิว` : `รีวิว ${fullTitle(movie)}`}
+            {h1Text}
           </h1>
           <p style={{ fontSize: 12, color: COLORS.muted, margin: "0 0 10px" }}>
             {releaseYear ?? "-"} · {movie.runtime ? `${movie.runtime} นาที` : "-"} · {movie.certification_th ?? "ไม่ระบุเรต"}
@@ -498,7 +525,8 @@ export default async function MovieDetailPage({ params }: { params: Promise<{ sl
       </section>
       <p style={{ fontSize: 12, color: COLORS.muted, margin: "-1rem 0 1.75rem" }}>
         เขียนรีวิวหนังเรื่องนี้อยู่?{" "}
-        <Link href={`/widget?movie=${movie.slug}`} style={{ color: COLORS.accent }}>
+        {/* nofollow: 155 ?movie= variants of /widget were eating crawl budget. */}
+        <Link href={`/widget?movie=${movie.slug}`} rel="nofollow" style={{ color: COLORS.accent }}>
           ฝังกล่อง &quot;ดูได้ที่ไหน&quot; ในบล็อกของคุณฟรี →
         </Link>
       </p>

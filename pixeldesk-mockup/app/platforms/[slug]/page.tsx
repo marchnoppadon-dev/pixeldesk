@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo-meta";
 import { Press_Start_2P } from "next/font/google";
 import Link from "next/link";
 import { supabase } from "../../../lib/supabase";
@@ -90,11 +91,10 @@ export async function generateMetadata({
 
   const name = provider.name.toUpperCase();
   const month = thaiMonthYear();
-  return {
+  return pageMeta("/platforms/" + slug, {
     title: `แนะนำหนัง ${name} ดูอะไรดี (${month})`,
     description: `หนัง ${name} ดูอะไรดี? รวมหนังใหม่และหนังคะแนนสูงบน ${name} ในไทย พร้อมรีวิวภาษาไทยสั้นๆ ทุกเรื่อง อัปเดต${month}`,
-    alternates: { canonical: "/platforms/" + slug },
-  };
+  });
 }
 
 export default async function PlatformPage({

@@ -12,6 +12,16 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "th_TH",
+    siteName: "pixeldeskth",
+    url: "/",
+    title: "pixeldeskth — รีวิวหนัง ดูได้ที่ไหนบ้าง Netflix, Viu, HBO Max, Apple TV",
+    description:
+      "รีวิวหนังภาษาไทยตรงประเด็น พร้อมเช็คว่าดูได้ที่ไหนบ้าง Netflix, Viu, HBO Max, Apple TV และแพลตฟอร์มอื่น",
+    images: ["/logo.png"],
+  },
 };
 
 const pixelFont = Press_Start_2P({ subsets: ["latin"], weight: "400" });
