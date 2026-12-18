@@ -37,28 +37,7 @@ export async function ensureMovieExists(tmdbId: number): Promise<string | null> 
 
   const bundle = await fetchMovieBundle(tmdbId);
   const { detail, credits, releaseDates, videos, watchProviders } = bundle;
-
-  const director = credits?.crew?.find((c: any) => c.job === "Director")?.name ?? null;
-  const topCast = (credits?.cast ?? []).slice(0, 5).map((c: any) => c.name);
-  const englishTitle = await fetchEnglishTitle(tmdbId);
-  // No Thai title on TMDB (detail.title comes back Korean/Chinese/...): use the English one.
-  const titleTh =
-    isUntranslatedTitle(detail.title) && englishTitle && !isUntranslatedTitle(englishTitle)
-      ? englishTitle
-      : detail.title;
-
-  const ctx: MovieContext = {
-    titleTh,
-    titleOriginal: detail.original_title,
-    overviewEn: detail.overview,
-    genres: (detail.genres ?? []).map((g: any) => g.name),
-    releaseDate: detail.release_date,
-    runtime: detail.runtime,
-    voteAverage: detail.vote_average,
-    certification: extractThaiCertification(releaseDates),
-    topCast,
-    director,
-  };
+  const { ctx, englishTitle } = await buildContext(tmdbId, bundle);
 
   const { data: movieRow, error: movieErr } = await supabase
     .from("movies")
@@ -123,10 +102,45 @@ export async function ensureMovieExists(tmdbId: number): Promise<string | null> 
     }
   }
 
+  await generateAiContent(movieRow.id, ctx);
+
+  return movieRow.id;
+}
+
+type Bundle = Awaited<ReturnType<typeof fetchMovieBundle>>;
+
+async function buildContext(tmdbId: number, bundle: Bundle) {
+  const { detail, credits, releaseDates } = bundle;
+  const director = credits?.crew?.find((c: any) => c.job === "Director")?.name ?? null;
+  const topCast = (credits?.cast ?? []).slice(0, 5).map((c: any) => c.name);
+  const englishTitle = await fetchEnglishTitle(tmdbId);
+  // No Thai title on TMDB (detail.title comes back Korean/Chinese/...): use the English one.
+  const titleTh =
+    isUntranslatedTitle(detail.title) && englishTitle && !isUntranslatedTitle(englishTitle)
+      ? englishTitle
+      : detail.title;
+
+  const ctx: MovieContext = {
+    titleTh,
+    titleOriginal: detail.original_title,
+    overviewEn: detail.overview,
+    genres: (detail.genres ?? []).map((g: any) => g.name),
+    releaseDate: detail.release_date,
+    runtime: detail.runtime,
+    voteAverage: detail.vote_average,
+    certification: extractThaiCertification(releaseDates),
+    topCast,
+    director,
+  };
+  return { ctx, englishTitle };
+}
+
+async function generateAiContent(movieId: string, ctx: MovieContext): Promise<boolean> {
   try {
     const generated = await generateMovieContent(ctx);
+    await supabase.from("ai_content").delete().eq("movie_id", movieId);
     await supabase.from("ai_content").insert({
-      movie_id: movieRow.id,
+      movie_id: movieId,
       meta_title: generated.metaTitle,
       meta_description: generated.metaDescription,
       review_body: generated.reviewBody,
@@ -134,11 +148,30 @@ export async function ensureMovieExists(tmdbId: number): Promise<string | null> 
       faq: generated.faq,
       ai_model_used: "claude-sonnet-4-6",
     });
-    await supabase.from("movies").update({ status: "ai_generated" }).eq("id", movieRow.id);
+    await supabase.from("movies").update({ status: "ai_generated" }).eq("id", movieId);
     console.log("สร้างรีวิว " + ctx.titleTh + " สำเร็จ (รอตรวจก่อน publish)");
+    return true;
   } catch (err) {
     console.error("AI generate เนื้อหาให้ " + ctx.titleTh + " ไม่สำเร็จ:", err);
+    return false;
   }
+}
 
-  return movieRow.id;
+/**
+ * Admin "import this TMDB id": creates the movie if missing, and re-runs the AI review
+ * for a movie stuck in "draft" (its first AI attempt failed). Published or queued
+ * movies are left alone.
+ */
+export async function importOrRetryMovie(tmdbId: number) {
+  const before = await supabase.from("movies").select("id, status, slug").eq("tmdb_id", tmdbId).maybeSingle();
+  if (!before.data) {
+    const id = await ensureMovieExists(tmdbId);
+    const after = id ? await supabase.from("movies").select("status, slug").eq("id", id).maybeSingle() : null;
+    return { action: "created", id, status: after?.data?.status ?? null, slug: after?.data?.slug ?? null };
+  }
+  const { id, status, slug } = before.data;
+  if (status !== "draft") return { action: "unchanged", id, status, slug };
+  const { ctx } = await buildContext(tmdbId, await fetchMovieBundle(tmdbId));
+  const ok = await generateAiContent(id, ctx);
+  return { action: ok ? "regenerated" : "ai_failed", id, status: ok ? "ai_generated" : "draft", slug };
 }
