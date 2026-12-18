@@ -11,6 +11,8 @@ type Movie = {
   trailer_youtube_key: string | null;
   ai_content?: { meta_description?: string } | null;
   movie_genres?: any[];
+  /** Link for "ดูรายละเอียด" when the movie has no review page yet. */
+  href?: string;
 };
 
 type Props = {
@@ -144,7 +146,7 @@ export default function HeroBanner({ trending, popular, latest, heroTrailerOverr
             </a>
           )}
           <Link
-            href={"/movies/" + featured.slug}
+            href={featured.href ?? "/movies/" + featured.slug}
             className="pd-btn-ghost"
             style={{ background: "rgba(255,255,255,0.15)", color: "#fff", fontSize: 13, fontWeight: 600, padding: "10px 20px", borderRadius: 6, textDecoration: "none" }}
           >

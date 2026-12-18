@@ -6,6 +6,32 @@ import HeroBanner from "./components/HeroBanner";
 import TrailerSection from "./components/TrailerSection";
 import { Reveal, ScrollHeader } from "./components/Motion";
 import type { Metadata } from "next";
+import { fetchHeroMovie } from "../lib/tmdb";
+
+// Movie pinned to the hero "กำลังมาแรง" tab and the trailer section, pulled live from
+// TMDB so it works before the movie has a review page. Set to null to go back to the
+// most popular movie in the database.
+const PINNED_HERO = { tmdbId: 1003596, href: "/streaming-release#m-1003596" }; // Avengers: Doomsday
+
+async function getPinnedHero() {
+  if (!PINNED_HERO) return null;
+  try {
+    const m = await fetchHeroMovie(PINNED_HERO.tmdbId);
+    return {
+      slug: "tmdb-" + PINNED_HERO.tmdbId,
+      href: PINNED_HERO.href,
+      title_th: m.title_th,
+      backdrop_path: m.backdrop_path,
+      vote_average: m.vote_average,
+      trailer_youtube_key: m.trailer_youtube_key,
+      ai_content: { meta_description: m.overview.length > 220 ? m.overview.slice(0, 219).trimEnd() + "…" : m.overview },
+      movie_genres: m.genres.map((name) => ({ genres: { name_th: name } })),
+    };
+  } catch (err) {
+    console.error("pinned hero fetch failed:", err);
+    return null;
+  }
+}
 
 // Cache the homepage for 5 minutes; changing the hero trailer in admin revalidates it at once.
 export const revalidate = 300;
@@ -219,14 +245,18 @@ function PlatformMarquee({ providers }: { providers: { id: number; name: string;
 }
 
 export default async function HomePage() {
-  const [featured, popular, latestMovie, providers, latest, heroTrailerOverride] = await Promise.all([
+  const [dbFeatured, popular, latestMovie, providers, latest, adminTrailer, pinned] = await Promise.all([
     getFeaturedMovie(),
     getPopularMovie(),
     getLatestMovie(),
     getProviders(),
     getLatestReviews(),
     getHeroTrailerOverride(),
+    getPinnedHero(),
   ]);
+  const featured = pinned ?? dbFeatured;
+  // A pinned movie brings its own trailer; otherwise use the one set in admin.
+  const heroTrailerOverride = pinned?.trailer_youtube_key ?? adminTrailer;
 
   const providerMovies = await Promise.all(
     providers.map((p) => getMoviesForProvider(p.id))

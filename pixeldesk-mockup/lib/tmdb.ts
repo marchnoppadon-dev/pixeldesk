@@ -42,6 +42,28 @@ export async function fetchMovieBundle(tmdbId: number): Promise<TmdbMovieBundle>
   };
 }
 
+/** Data for a movie pinned to the homepage hero that may not be in our database yet. */
+export async function fetchHeroMovie(tmdbId: number) {
+  const d = await tmdbFetch(`/movie/${tmdbId}`, {
+    append_to_response: "videos",
+    include_video_language: "th,en,null",
+  });
+  const vids: { site: string; type: string; key: string; iso_639_1: string | null; official?: boolean }[] =
+    d.videos?.results ?? [];
+  const trailers = vids.filter((v) => v.site === "YouTube" && v.type === "Trailer");
+  const trailer =
+    trailers.find((v) => v.iso_639_1 === "th") ?? trailers.find((v) => v.official) ?? trailers[0] ?? null;
+  return {
+    title_th: (d.title as string) || (d.original_title as string),
+    title_original: d.original_title as string,
+    overview: (d.overview as string) || "",
+    backdrop_path: (d.backdrop_path as string | null) ?? null,
+    vote_average: (d.vote_average as number | null) ?? null,
+    trailer_youtube_key: trailer?.key ?? null,
+    genres: ((d.genres ?? []) as { name: string }[]).map((g) => g.name),
+  };
+}
+
 /** English title from TMDB, used for Latin URL slugs when the original title isn't Latin. */
 export async function fetchEnglishTitle(tmdbId: number): Promise<string | null> {
   try {
