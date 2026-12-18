@@ -11,7 +11,7 @@ import { fetchHeroMovie } from "../lib/tmdb";
 // Movie pinned to the hero "กำลังมาแรง" tab and the trailer section, pulled live from
 // TMDB so it works before the movie has a review page. Set to null to go back to the
 // most popular movie in the database.
-const PINNED_HERO = { tmdbId: 1003596, href: "/streaming-release#m-1003596" }; // Avengers: Doomsday
+const PINNED_HERO = { tmdbId: 1003596, href: "/movies/avengers-doomsday-1003596" }; // Avengers: Doomsday
 
 async function getPinnedHero() {
   if (!PINNED_HERO) return null;
