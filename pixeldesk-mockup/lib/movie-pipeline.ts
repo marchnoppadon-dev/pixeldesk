@@ -135,7 +135,7 @@ async function buildContext(tmdbId: number, bundle: Bundle) {
   return { ctx, englishTitle };
 }
 
-async function generateAiContent(movieId: string, ctx: MovieContext): Promise<boolean> {
+async function generateAiContent(movieId: string, ctx: MovieContext): Promise<string | null> {
   try {
     const generated = await generateMovieContent(ctx);
     await supabase.from("ai_content").delete().eq("movie_id", movieId);
@@ -150,10 +150,10 @@ async function generateAiContent(movieId: string, ctx: MovieContext): Promise<bo
     });
     await supabase.from("movies").update({ status: "ai_generated" }).eq("id", movieId);
     console.log("สร้างรีวิว " + ctx.titleTh + " สำเร็จ (รอตรวจก่อน publish)");
-    return true;
+    return null;
   } catch (err) {
     console.error("AI generate เนื้อหาให้ " + ctx.titleTh + " ไม่สำเร็จ:", err);
-    return false;
+    return err instanceof Error ? err.message : String(err);
   }
 }
 
@@ -172,6 +172,8 @@ export async function importOrRetryMovie(tmdbId: number) {
   const { id, status, slug } = before.data;
   if (status !== "draft") return { action: "unchanged", id, status, slug };
   const { ctx } = await buildContext(tmdbId, await fetchMovieBundle(tmdbId));
-  const ok = await generateAiContent(id, ctx);
-  return { action: ok ? "regenerated" : "ai_failed", id, status: ok ? "ai_generated" : "draft", slug };
+  const error = await generateAiContent(id, ctx);
+  return error
+    ? { action: "ai_failed", id, status: "draft", slug, error: error.slice(0, 500) }
+    : { action: "regenerated", id, status: "ai_generated", slug };
 }
